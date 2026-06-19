@@ -1,0 +1,92 @@
+<h2 mat-dialog-title>{{ isEditMode ? 'Editar Tarea' : 'Nueva Tarea' }}</h2>
+
+<form [formGroup]="taskForm" (ngSubmit)="onSubmit()">
+  <mat-dialog-content>
+    <mat-form-field appearance="outline">
+      <mat-label>Título</mat-label>
+      <input matInput formControlName="title" placeholder="Ingresa el título de la tarea">
+      @if (title?.invalid && (title?.dirty || title?.touched)) {
+      <mat-error>
+        @if (title?.errors?.['required']) {
+        <span>El título es requerido</span>
+        }
+        @if (title?.errors?.['minlength']) {
+        <span>El título debe tener al menos 3 caracteres</span>
+        }
+      </mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Descripción</mat-label>
+      <textarea matInput formControlName="description" placeholder="Describe la tarea detalladamente"
+        rows="3"></textarea>
+      @if (description?.invalid && (description?.dirty || description?.touched)) {
+      <mat-error>
+        @if (description?.errors?.['required']) {
+        <span>La descripción es requerida</span>
+        }
+        @if (description?.errors?.['minlength']) {
+        <span>La descripción debe tener al menos 10 caracteres</span>
+        }
+      </mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Prioridad</mat-label>
+      <mat-select formControlName="priority">
+        <mat-option [value]="Priority.LOW">{{ PriorityLabels[Priority.LOW] }}</mat-option>
+        <mat-option [value]="Priority.MEDIUM">{{ PriorityLabels[Priority.MEDIUM] }}</mat-option>
+        <mat-option [value]="Priority.HIGH">{{ PriorityLabels[Priority.HIGH] }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Estado</mat-label>
+      <mat-select formControlName="status">
+        <mat-option [value]="Status.PENDING">{{ StatusLabels[Status.PENDING] }}</mat-option>
+        <mat-option [value]="Status.IN_PROGRESS">{{ StatusLabels[Status.IN_PROGRESS] }}</mat-option>
+        <mat-option [value]="Status.COMPLETED">{{ StatusLabels[Status.COMPLETED] }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha de Inicio</mat-label>
+      <input matInput [matDatepicker]="pickerInicio" formControlName="dueDateInicio">
+      <mat-datepicker-toggle matIconSuffix [for]="pickerInicio"></mat-datepicker-toggle>
+      <mat-datepicker #pickerInicio></mat-datepicker>
+      @if (dueDateInicio?.invalid && (dueDateInicio?.dirty || dueDateInicio?.touched)) {
+      <mat-error>
+        @if (dueDateInicio?.errors?.['required']) {
+        <span>La fecha de inicio es requerida</span>
+        }
+      </mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha de Vencimiento</mat-label>
+      <input matInput [matDatepicker]="pickerVencimiento" formControlName="dueDateVencimiento">
+      <mat-datepicker-toggle matIconSuffix [for]="pickerVencimiento"></mat-datepicker-toggle>
+      <mat-datepicker #pickerVencimiento></mat-datepicker>
+      @if (dueDateVencimiento?.invalid && (dueDateVencimiento?.dirty || dueDateVencimiento?.touched)) {
+      <mat-error>
+        @if (dueDateVencimiento?.errors?.['required']) {
+        <span>La fecha de vencimiento es requerida</span>
+        }
+      </mat-error>
+      }
+    </mat-form-field>
+
+
+    <mat-dialog-actions align="end">
+      <button mat-button type="button" (click)="onCancel()">Cancelar</button>
+      <button mat-raised-button color="primary" type="submit" [disabled]="taskForm.invalid">
+        {{ isEditMode ? 'Guardar' : 'Crear' }}
+      </button>
+    </mat-dialog-actions>
+  </mat-dialog-content>
+
+
+</form>

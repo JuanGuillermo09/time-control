@@ -1,0 +1,133 @@
+<div class="task-list-container">
+  <div class="header">
+    <h1>Gestión de Tareas</h1>
+    <button mat-raised-button color="primary" (click)="openTaskDialog()">
+      <mat-icon>add</mat-icon>
+      Nueva Tarea
+    </button>
+  </div>
+
+  <div class="filters">
+    <mat-form-field appearance="outline">
+      <mat-label>Filtrar por Estado</mat-label>
+      <mat-select [(value)]="filterStatus">
+        <mat-option value="all">Todos</mat-option>
+        <mat-option [value]="Status.PENDING">{{ StatusLabels[Status.PENDING] }}</mat-option>
+        <mat-option [value]="Status.IN_PROGRESS">{{ StatusLabels[Status.IN_PROGRESS] }}</mat-option>
+        <mat-option [value]="Status.COMPLETED">{{ StatusLabels[Status.COMPLETED] }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Filtrar por Prioridad</mat-label>
+      <mat-select [(value)]="filterPriority">
+        <mat-option value="all">Todas</mat-option>
+        <mat-option [value]="Priority.HIGH">{{ PriorityLabels[Priority.HIGH] }}</mat-option>
+        <mat-option [value]="Priority.MEDIUM">{{ PriorityLabels[Priority.MEDIUM] }}</mat-option>
+        <mat-option [value]="Priority.LOW">{{ PriorityLabels[Priority.LOW] }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Ordenar por</mat-label>
+      <mat-select [(value)]="sortBy">
+        <mat-option value="dueDateInicio">Fecha de Inicio</mat-option>
+        <mat-option value="dueDateVencimiento">Fecha de Vencimiento</mat-option>
+        <mat-option value="priority">Prioridad</mat-option>
+        <mat-option value="createdAt">Fecha de Creación</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (filteredTasks().length > 0) {
+    <div class="tasks-grid">
+      @for (task of filteredTasks(); track task.id) {
+        <mat-card class="task-card" [class.overdue]="isOverdue(task)">
+          <mat-card-header>
+            <mat-card-title>{{ task.title }}</mat-card-title>
+            <mat-card-subtitle>
+              <div class="task-meta">
+                <span class="due-date" [class.overdue]="isOverdue(task)">
+                  <mat-icon>calendar_today</mat-icon>
+                  Fecha de Inicio:
+                  {{ task.dueDateInicio | date:'dd/MM/yyyy' }}
+                </span>
+                <span class="due-date" [class.overdue]="isOverdue(task)">
+                  <mat-icon>calendar_today</mat-icon>
+                  Fecha de Vencimiento:
+                  {{ task.dueDateVencimiento | date:'dd/MM/yyyy' }}
+                </span>
+              </div>
+            </mat-card-subtitle>
+            <button mat-icon-button [matMenuTriggerFor]="menu" class="menu-button">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+          </mat-card-header>
+
+          <mat-card-content>
+            <p>{{ task.description }}</p>
+
+            <div class="task-chips">
+              <mat-chip-listbox>
+                <mat-chip-option [color]="getPriorityColor(task.priority)" selected>
+                  <mat-icon>flag</mat-icon>
+                  {{ PriorityLabels[task.priority] }}
+                </mat-chip-option>
+                <mat-chip-option [color]="getStatusColor(task.status)" selected>
+                  <mat-icon>check_circle</mat-icon>
+                  {{ StatusLabels[task.status] }}
+                </mat-chip-option>
+              </mat-chip-listbox>
+            </div>
+          </mat-card-content>
+
+          <mat-card-actions>
+            <button mat-button (click)="updateStatus(task, Status.PENDING)" [disabled]="task.status === Status.PENDING">
+              Pendiente
+            </button>
+            <button mat-button (click)="updateStatus(task, Status.IN_PROGRESS)"
+              [disabled]="task.status === Status.IN_PROGRESS">
+              En Progreso
+            </button>
+            <button mat-button (click)="updateStatus(task, Status.COMPLETED)" [disabled]="task.status === Status.COMPLETED">
+              Completada
+            </button>
+          </mat-card-actions>
+
+          <mat-menu #menu="matMenu">
+            <button mat-menu-item (click)="openTaskDialog(task)">
+              <mat-icon>edit</mat-icon>
+              Editar
+            </button>
+            <button mat-menu-item (click)="updatePriority(task, Priority.HIGH)">
+              <mat-icon>flag</mat-icon>
+              Prioridad Alta
+            </button>
+            <button mat-menu-item (click)="updatePriority(task, Priority.MEDIUM)">
+              <mat-icon>flag</mat-icon>
+              Prioridad Media
+            </button>
+            <button mat-menu-item (click)="updatePriority(task, Priority.LOW)">
+              <mat-icon>flag</mat-icon>
+              Prioridad Baja
+            </button>
+            <mat-divider></mat-divider>
+            <button mat-menu-item (click)="deleteTask(task)" class="delete-button">
+              <mat-icon>delete</mat-icon>
+              Eliminar
+            </button>
+          </mat-menu>
+        </mat-card>
+      }
+    </div>
+  } @else {
+    <div class="no-tasks">
+      <mat-icon class="empty-icon">assignment</mat-icon>
+      <p>No hay tareas que mostrar</p>
+      <button mat-raised-button color="primary" (click)="openTaskDialog()">
+        <mat-icon>add</mat-icon>
+        Crear Primera Tarea
+      </button>
+    </div>
+  }
+</div>
